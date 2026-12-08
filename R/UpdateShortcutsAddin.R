@@ -1,7 +1,7 @@
 #' @title Atualizar o Menu Addins e as Teclas de Atalho a partir do YAML
 #'
 #' @usage
-#' UpdateShortcutsAddin(path = "~/rstudio-addin-shortcuts.yaml")
+#' UpdateShortcutsAddin()
 #'
 #' @description
 #' Lê o arquivo YAML de atalhos, reescreve o arquivo `addins.dcf` do pacote instalado
@@ -46,8 +46,6 @@
 #'   associações de teclas.
 #' - [cli::cli_abort()] e [cli::cli_alert_success()]: mensagens ao usuário.
 #'
-#' @param path Texto de comprimento 1 com o caminho do arquivo YAML de atalhos
-#'   (padrão: `"~/rstudio-addin-shortcuts.yaml"`).
 #'
 #' @returns Retorna invisivelmente o `data.frame` de atalhos registrados, com as
 #'   colunas `name`, `shortcut`, `command` e `binding`.
@@ -69,12 +67,12 @@
 #' @importFrom jsonlite read_json write_json
 #' @importFrom rlang caller_env %||%
 #' @export
-UpdateShortcutsAddin <- function(path = "~/rstudio-addin-shortcuts.yaml") {
+UpdateShortcutsAddin <- function() {
   # Le e valida os atalhos do arquivo YAML
-  shortcuts <- ReadShortcutsYAML(path)
+  shortcuts <- ReadShortcutsYAML()
   if (nrow(shortcuts) > n_shortcut_slot) {
     cli::cli_abort(
-      "O arquivo {.file {path}} possui {nrow(shortcuts)} atalhos; o limite e {n_shortcut_slot}.",
+      "O arquivo {.file {path_shortcut_yaml}} possui {nrow(shortcuts)} atalhos; o limite e {n_shortcut_slot}.",
       call = rlang::caller_env()
     )
   }
@@ -117,7 +115,7 @@ UpdateShortcutsAddin <- function(path = "~/rstudio-addin-shortcuts.yaml") {
   jsonlite::write_json(keys, path_json, auto_unbox = TRUE, pretty = TRUE)
 
   # Informa o resultado e a forma de ativacao
-  cli::cli_alert_success("{nrow(shortcuts)} atalho(s) registrado(s) a partir de {.file {path}}.")
+  cli::cli_alert_success("{nrow(shortcuts)} atalho(s) registrado(s) a partir de {.file {path_shortcut_yaml}}.")
   cli::cli_alert_info("Reiniciar a sessao R e recarregar a pagina do RStudio para ativar.")
   invisible(shortcuts)
 }

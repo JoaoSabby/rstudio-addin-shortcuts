@@ -43,6 +43,9 @@
 #' @rawNamespace exportPattern("^RunShortcut[0-9]{2}$")
 NULL
 
+# Caminho do arquivo YAML de atalhos do usuario
+path_shortcut_yaml <- "~/rstudio-addin-shortcuts.yaml"
+
 # Quantidade maxima de atalhos registraveis no menu Addins
 n_shortcut_slot <- 30L
 

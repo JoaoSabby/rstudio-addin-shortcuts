@@ -38,8 +38,24 @@ itens de lista (iniciados por `-`):
 Alterar somente o `command` de um atalho dispensa os passos 2 e 3, pois o arquivo é
 lido a cada execução.
 
+Os passos 1 e 2 também podem ser feitos por uma chamada a `UpsertShortcut()`, que
+inclui o atalho ou, se o `name` já existir, substitui sua combinação de teclas e seu
+comando. A expressão de `functionAction` é gravada no YAML sem ser executada:
+
+```r
+rstudio.addin.shortcuts::UpsertShortcut(
+  name = "Pasta de funções gerais",
+  shortcut = "shift + ctrl + k",
+  functionAction = rstudioapi::filesPaneNavigate("/soft/bdq/link/ufrgs/gpc.gerais/Funcoes")
+)
+```
+
+Depois, reiniciar a sessão R e recarregar a página do RStudio.
+
 ```mermaid
 flowchart LR
+  U[UpsertShortcut] --> A
+  U --> B
   A[~/rstudio-addin-shortcuts.yaml] --> B[UpdateShortcutsAddin]
   B --> C[addins.dcf do pacote<br/>menu Addins]
   B --> D[keybindings/addins.json<br/>teclas de atalho]

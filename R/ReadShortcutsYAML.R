@@ -1,11 +1,11 @@
 #' @title Ler os Atalhos Declarados no Arquivo YAML
 #'
 #' @usage
-#' ReadShortcutsYAML(path = "~/rstudio-addin-shortcuts.yaml")
+#' ReadShortcutsYAML()
 #'
 #' @description
-#' Lê o arquivo YAML de atalhos, valida cada registro e devolve os atalhos em um
-#' `data.frame`, na mesma ordem em que aparecem no arquivo.
+#' Lê o arquivo de atalhos `~/rstudio-addin-shortcuts.yaml`, valida cada registro e
+#' devolve os atalhos em um `data.frame`, na mesma ordem em que aparecem no arquivo.
 #'
 #' @details
 #' Cada registro do arquivo deve conter os campos `name`, `shortcut` e `command`,
@@ -34,8 +34,6 @@
 #' - [yaml::read_yaml()]: leitura do arquivo YAML.
 #' - [cli::cli_abort()]: interrupção com mensagem de erro.
 #'
-#' @param path Texto de comprimento 1 com o caminho do arquivo YAML de atalhos
-#'   (padrão: `"~/rstudio-addin-shortcuts.yaml"`).
 #'
 #' @returns Um `data.frame` com uma linha por atalho e as colunas de texto `name`,
 #'   `shortcut` e `command`.
@@ -56,23 +54,20 @@
 #' @importFrom cli cli_abort
 #' @importFrom rlang caller_env
 #' @export
-ReadShortcutsYAML <- function(path = "~/rstudio-addin-shortcuts.yaml") {
-  # Valida o caminho informado e a existencia do arquivo
-  if (!is.character(path) || length(path) != 1L || is.na(path)) {
-    cli::cli_abort("{.arg path} deve ser um texto de comprimento 1.", call = rlang::caller_env())
-  }
-  if (!file.exists(path)) {
-    cli::cli_abort("Arquivo de atalhos {.file {path}} nao encontrado.", call = rlang::caller_env())
+ReadShortcutsYAML <- function() {
+  # Verifica a existencia do arquivo de atalhos
+  if (!file.exists(path_shortcut_yaml)) {
+    cli::cli_abort("Arquivo de atalhos {.file {path_shortcut_yaml}} nao encontrado.", call = rlang::caller_env())
   }
 
   # Le o arquivo em UTF-8; um registro unico (mapa YAML) passa a ser uma lista
   # de um registro
-  entries <- yaml::read_yaml(path, fileEncoding = "UTF-8")
+  entries <- yaml::read_yaml(path_shortcut_yaml, fileEncoding = "UTF-8")
   if (!is.null(names(entries))) {
     entries <- list(entries)
   }
   if (length(entries) == 0L) {
-    cli::cli_abort("Arquivo de atalhos {.file {path}} sem registros.", call = rlang::caller_env())
+    cli::cli_abort("Arquivo de atalhos {.file {path_shortcut_yaml}} sem registros.", call = rlang::caller_env())
   }
 
   # Verifica se cada registro possui name, shortcut e command como textos nao vazios
@@ -86,7 +81,7 @@ ReadShortcutsYAML <- function(path = "~/rstudio-addin-shortcuts.yaml") {
   if (!all(is_valid)) {
     cli::cli_abort(
       c(
-        "Registro(s) {which(!is_valid)} de {.file {path}} invalido(s).",
+        "Registro(s) {which(!is_valid)} de {.file {path_shortcut_yaml}} invalido(s).",
         "i" = "Cada registro deve conter os campos {.field name}, {.field shortcut} e {.field command}."
       ),
       call = rlang::caller_env()
