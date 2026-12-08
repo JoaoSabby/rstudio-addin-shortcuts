@@ -1,0 +1,4 @@
+Name: Atualizar atalhos
+Description: Le o arquivo ~/rstudio-addin-shortcuts.yaml e registra os atalhos no menu Addins.
+Binding: UpdateShortcutsAddin
+Interactive: false

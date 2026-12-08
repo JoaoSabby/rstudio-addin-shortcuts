@@ -1,0 +1,21 @@
+Package: rstudio.addin.shortcuts
+Type: Package
+Title: Teclas de Atalho do RStudio Definidas em Arquivo YAML
+Version: 0.1.0
+Authors@R:
+    person("Joao Batista", "Goncalves de Brito", role = c("aut", "cre"),
+           email = "joao@sabby.com.br")
+Description: Registra no menu Addins do RStudio os atalhos declarados no arquivo
+    ~/rstudio-addin-shortcuts.yaml, cada um com nome, combinacao de teclas e
+    comando R, e associa a combinacao de teclas a cada atalho.
+License: MIT + file LICENSE
+Encoding: UTF-8
+Depends:
+    R (>= 4.1.0)
+Imports:
+    cli,
+    jsonlite,
+    rlang,
+    yaml
+RoxygenNote: 7.3.2
+Roxygen: list(markdown = TRUE)
