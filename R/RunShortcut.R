@@ -5,7 +5,7 @@
 #'
 #' @description
 #' Executa, no ambiente global, o comando R do atalho que ocupa a posição `slot` no
-#' arquivo YAML de atalhos.
+#' arquivo de atalhos `~/rstudio-addin-shortcuts.yaml`.
 #'
 #' @details
 #' O arquivo YAML é lido a cada execução; por isso, a alteração apenas do campo
@@ -28,7 +28,7 @@
 #'
 #' @returns Retorna invisivelmente o valor da última expressão de `command`.
 #'
-#' @seealso [ReadShortcutsYAML()], [UpdateShortcutsAddin()]
+#' @seealso [ReadShortcutsYAML()], [UpdateShortcutsAddin()], [RunShortcutSlots]
 #'
 #' @references
 #' RStudio Addins. \url{https://rstudio.github.io/rstudioaddins/}

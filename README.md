@@ -25,7 +25,9 @@ itens de lista (iniciados por `-`):
 ```
 
 - `shortcut`: teclas separadas por `+` (`ctrl`, `alt`, `shift`, `meta`, letras,
-  dígitos, `f1` a `f12`).
+  dígitos, `f1` a `f12`). A ordem e a caixa não importam: `shift + ctrl + k`
+  e `Ctrl+Shift+K` são a mesma combinação.
+- `name` e `shortcut` não podem se repetir no arquivo.
 - `command`: uma ou mais expressões R, avaliadas no ambiente global.
 - Limite de 30 atalhos.
 

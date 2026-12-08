@@ -4,53 +4,57 @@
 #' UpdateShortcutsAddin()
 #'
 #' @description
-#' Lê o arquivo YAML de atalhos, reescreve o arquivo `addins.dcf` do pacote instalado
-#' para que cada atalho apareça no menu Addins como `nome [ atalho ]` e grava a
-#' associação das combinações de teclas no arquivo `keybindings/addins.json` do RStudio.
+#' Lê o arquivo de atalhos `~/rstudio-addin-shortcuts.yaml`, reescreve o arquivo
+#' `addins.dcf` do pacote instalado para que cada atalho apareça no menu Addins como
+#' `nome [ atalho ]` e grava a associação das combinações de teclas no arquivo
+#' `keybindings/addins.json` do RStudio.
 #'
 #' @details
 #' A função executa três etapas:
 #'
-#' 1. Lê e valida os atalhos com [ReadShortcutsYAML()].
+#' 1. Lê e valida os atalhos com [ReadShortcutsYAML()] e verifica o limite de
+#'    `n_shortcut_slot` (30) atalhos, um para cada função de posição.
 #' 2. Reescreve `rstudio/addins.dcf` na pasta de instalação do pacote. O primeiro item
 #'    é sempre o próprio addin **Atualizar atalhos**; em seguida, um item por atalho,
-#'    com nome `nome [ atalho ]` e vínculo com a função de posição `RunShortcutNN()`.
+#'    com nome `nome [ atalho ]`, descrição igual ao comando e vínculo com a função de
+#'    posição `RunShortcutNN()`.
 #' 3. Atualiza `keybindings/addins.json` na pasta de configuração do RStudio
 #'    (`RSTUDIO_CONFIG_HOME`, ou `XDG_CONFIG_HOME/rstudio`, ou `~/.config/rstudio`).
-#'    As associações anteriores deste pacote são substituídas; as de outros pacotes são
+#'    As combinações são gravadas na forma canônica de [FormatShortcutKeys()]. As
+#'    associações anteriores deste pacote são substituídas; as de outros pacotes são
 #'    preservadas.
 #'
 #' ::: {.callout-important}
 #' **Ativação:** o RStudio lê o menu Addins e as teclas de atalho na inicialização da
-#' interface. Após a atualização, reiniciar a sessão R e recarregar a página do RStudio
-#' Server no navegador.
+#' interface. Após a atualização, reiniciar a sessão R e recarregar a página do
+#' RStudio Server no navegador.
 #' :::
 #'
 #' ::: {.callout-warning}
 #' **Permissão de escrita:** o arquivo `addins.dcf` fica na biblioteca em que o pacote
-#' está instalado. A função exige permissão de escrita nesse arquivo. Em biblioteca
+#' está instalado, e a função exige permissão de escrita nele. Em biblioteca
 #' compartilhada, o menu Addins passa a refletir o YAML do último usuário que executou
-#' a atualização.
+#' a atualização. A reinstalação do pacote restaura o `addins.dcf` original, que contém
+#' apenas o addin **Atualizar atalhos**.
 #' :::
-#'
-#' O limite é de `n_shortcut_slot` (30) atalhos, um para cada função de posição.
 #'
 #' @section Flow Chart:
 #' `r flow_embed(flow_view(UpdateShortcutsAddin, code = FALSE), "UpdateShortcutsAddin")`
 #'
 #' @section Funções Chamadas:
 #' - [ReadShortcutsYAML()]: leitura e validação dos atalhos.
-#' - [FormatShortcutKeys()]: conversão das combinações de teclas para o padrão do
-#'   RStudio.
+#' - [FormatShortcutKeys()]: forma canônica das combinações de teclas.
+#' - [base::write.dcf()]: gravação do arquivo `addins.dcf`.
 #' - [jsonlite::read_json()] e [jsonlite::write_json()]: leitura e gravação das
 #'   associações de teclas.
-#' - [cli::cli_abort()] e [cli::cli_alert_success()]: mensagens ao usuário.
-#'
+#' - [cli::cli_abort()], [cli::cli_alert_success()] e [cli::cli_alert_info()]:
+#'   mensagens ao usuário.
 #'
 #' @returns Retorna invisivelmente o `data.frame` de atalhos registrados, com as
-#'   colunas `name`, `shortcut`, `command` e `binding`.
+#'   colunas `name`, `shortcut`, `command` e `binding` (nome da função de posição).
 #'
-#' @seealso [ReadShortcutsYAML()], [RunShortcut()], [RunShortcutSlots]
+#' @seealso [ReadShortcutsYAML()], [UpsertShortcut()], [RunShortcut()],
+#'   [RunShortcutSlots]
 #'
 #' @references
 #' RStudio Addins. \url{https://rstudio.github.io/rstudioaddins/}
@@ -68,25 +72,34 @@
 #' @importFrom rlang caller_env %||%
 #' @export
 UpdateShortcutsAddin <- function() {
-  # Le e valida os atalhos do arquivo YAML
+  # Le e valida os atalhos do arquivo YAML e verifica o limite de posicoes
   shortcuts <- ReadShortcutsYAML()
   if (nrow(shortcuts) > n_shortcut_slot) {
     cli::cli_abort(
-      "O arquivo {.file {path_shortcut_yaml}} possui {nrow(shortcuts)} atalhos; o limite e {n_shortcut_slot}.",
+      "{.file {path_shortcut_yaml}} possui {nrow(shortcuts)} atalhos; o limite e {n_shortcut_slot}.",
       call = rlang::caller_env()
     )
   }
   shortcuts$binding <- sprintf("RunShortcut%02d", seq_len(nrow(shortcuts)))
 
   # Localiza o addins.dcf do pacote instalado e verifica a permissao de escrita
-  path_dcf <- system.file("rstudio", "addins.dcf", package = "rstudio.addin.shortcuts", mustWork = TRUE)
+  path_dcf <- system.file(
+    "rstudio", "addins.dcf",
+    package = "rstudio.addin.shortcuts", mustWork = TRUE
+  )
   if (file.access(path_dcf, mode = 2L) != 0L) {
-    cli::cli_abort("Sem permissao de escrita em {.file {path_dcf}}.", call = rlang::caller_env())
+    cli::cli_abort(
+      "Sem permissao de escrita em {.file {path_dcf}}.",
+      call = rlang::caller_env()
+    )
   }
 
   # Reescreve o addins.dcf: addin de atualizacao seguido de um item por atalho
   addins <- data.frame(
-    Name = c("Atualizar atalhos", sprintf("%s [ %s ]", shortcuts$name, shortcuts$shortcut)),
+    Name = c(
+      "Atualizar atalhos",
+      sprintf("%s [ %s ]", shortcuts$name, shortcuts$shortcut)
+    ),
     Description = c(
       "Le o arquivo ~/rstudio-addin-shortcuts.yaml e registra os atalhos no menu Addins.",
       shortcuts$command
@@ -115,7 +128,11 @@ UpdateShortcutsAddin <- function() {
   jsonlite::write_json(keys, path_json, auto_unbox = TRUE, pretty = TRUE)
 
   # Informa o resultado e a forma de ativacao
-  cli::cli_alert_success("{nrow(shortcuts)} atalho(s) registrado(s) a partir de {.file {path_shortcut_yaml}}.")
-  cli::cli_alert_info("Reiniciar a sessao R e recarregar a pagina do RStudio para ativar.")
+  cli::cli_alert_success(
+    "{nrow(shortcuts)} atalho(s) registrado(s) a partir de {.file {path_shortcut_yaml}}."
+  )
+  cli::cli_alert_info(
+    "Reiniciar a sessao R e recarregar a pagina do RStudio para ativar."
+  )
   invisible(shortcuts)
 }
